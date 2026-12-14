@@ -1,0 +1,35 @@
+@startuml 04-modele-donnees
+!pragma layout smetana
+title Modèle de données par microservice
+skinparam linetype ortho
+
+package "order_db (OrderService)" {
+  entity orders {
+    * id : bigint <<PK>>
+    --
+    customer_id : bigint
+    product_id : bigint
+    quantity : int
+    status : varchar
+  }
+}
+
+package "inventory_db (InventoryService)" {
+  entity product {
+    * id : bigint <<PK>>
+    --
+    name : varchar
+    quantity : int
+  }
+  entity pending_order {
+    * id : bigint <<PK>>
+    --
+    order_id : bigint
+    product_id : bigint
+    quantity : int
+  }
+  product ||..o{ pending_order
+}
+
+orders ..> product : product_id\n(référence logique, pas de FK)
+@enduml

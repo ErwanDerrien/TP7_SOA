@@ -1,0 +1,22 @@
+@startuml 01-avant-bdd-centralisee
+!pragma layout smetana
+title TD7 - Avant : architecture avec BDD centralisée
+skinparam componentStyle rectangle
+
+actor Client
+package "Application e-commerce" {
+  [OrderService] as OS
+  [InventoryService] as IS
+}
+database "BDD centralisée" as DB
+
+Client --> OS
+Client --> IS
+OS --> DB
+IS --> DB
+
+note bottom of DB
+  Couplage fort par la base :
+  clients, commandes, stock
+end note
+@enduml

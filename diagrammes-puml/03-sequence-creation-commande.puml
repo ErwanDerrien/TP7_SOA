@@ -1,0 +1,29 @@
+@startuml 03-sequence-creation-commande
+title Création d'une commande
+actor Client
+participant OrderService as OS
+participant InventoryService as IS
+database order_db as ODB
+database inventory_db as IDB
+
+Client -> OS : POST /orders {customerId, productId, quantity}
+OS -> IS : POST /products/{id}/reserve?quantity=q
+
+alt stock suffisant
+  IS -> IDB : quantity = quantity - q
+  IS --> OS : 200 OK
+  OS -> ODB : save (status = CONFIRMEE)
+  OS --> Client : 201 Created (CONFIRMEE)
+else stock insuffisant
+  IS --> OS : 409 Conflict
+  OS -> ODB : save (status = EN_ATTENTE_APPROVISIONNEMENT)
+  OS -> IS : POST /pending-orders {orderId, productId, quantity}
+  IS -> IDB : save pending_order
+  OS --> Client : 201 Created (EN_ATTENTE_APPROVISIONNEMENT)
+else produit inconnu
+  IS --> OS : 404 Not Found
+  OS --> Client : 404 Produit inconnu
+else InventoryService indisponible
+  OS --> Client : 503 InventoryService indisponible
+end
+@enduml

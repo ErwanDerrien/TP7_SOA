@@ -1,0 +1,21 @@
+@startuml 02-apres-microservices
+!pragma layout smetana
+title TD7 - Après : architecture microservices
+skinparam componentStyle rectangle
+
+actor "Client\n(Postman)" as Client
+component "OrderService\n:8081\nSpring Boot" as OS
+component "InventoryService\n:8082\nSpring Boot" as IS
+component "CustomerService\n(conçu, non implémenté)" as CS #DDDDDD
+database "order_db\n(H2)" as ODB
+database "inventory_db\n(H2)" as IDB
+database "customer_db" as CDB #DDDDDD
+
+Client --> OS : REST/JSON
+Client --> IS : REST/JSON
+OS --> IS : REST/JSON\nvérifier / réserver le stock
+OS --> ODB
+IS --> IDB
+CS --> CDB
+OS ..> CS : customerId\n(référence logique)
+@enduml
